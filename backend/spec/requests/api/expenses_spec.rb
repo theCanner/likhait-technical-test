@@ -1,28 +1,49 @@
 require 'rails_helper'
 
 RSpec.describe "Api::Expenses", type: :request do
-  let!(:food_category) { Category.create!(name: "Food") }
-  let!(:transport_category) { Category.create!(name: "Transport") }
+    before do
+    Expense.delete_all
+    Category.delete_all
+  end
+    let!(:food_category) { Category.find_or_create_by!(name: "Food") }
+    let!(:transport_category) { Category.find_or_create_by!(name: "Transport") }
 
   describe "GET /api/expenses" do
-  let!(:expense1) { Expense.create!(description: "Lunch", amount: 100.00, category: food_category, date: Date.today) }
-  let!(:expense2) { Expense.create!(description: "Taxi", amount: 50.00, category: transport_category, date: Date.today) }
-
-    it "returns all expenses with category information" do
-      get "/api/expenses"
-
-      expect(response).to have_http_status(:success)
-      json = JSON.parse(response.body)
-      expect(json.length).to eq(2)
+    let!(:expense1) do
+      Expense.create!(
+        description: "Lunch",
+        amount: 100.00,
+        category: food_category,
+        date: Date.yesterday
+      )
     end
 
-    it "returns expenses in descending order by created_at" do
-      get "/api/expenses"
-
-      json = JSON.parse(response.body)
-      expect(json.first["id"]).to eq(expense2.id)
-      expect(json.last["id"]).to eq(expense1.id)
+    let!(:expense2) do
+      Expense.create!(
+        description: "Taxi",
+        amount: 50.00,
+        category: transport_category,
+        date: Date.today
+      )
     end
+
+  it "returns all expenses with category information" do
+    get "/api/expenses", headers: { "HOST" => "localhost" }
+
+    expect(response).to have_http_status(:success)
+    json = JSON.parse(response.body)
+    expect(json.length).to eq(2)
+  end
+
+  it "returns expenses in descending order by expense date" do
+    get "/api/expenses", headers: { "HOST" => "localhost" }
+
+    expect(response).to have_http_status(:success)
+    json = JSON.parse(response.body)
+
+    expect(json.first["id"]).to eq(expense2.id)
+    expect(json.last["id"]).to eq(expense1.id)
+  end
   end
 
   describe "POST /api/expenses" do
