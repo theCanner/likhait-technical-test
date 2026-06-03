@@ -6,15 +6,17 @@ import React from "react";
 import { COLORS } from "../constants/colors";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "danger" | "success";
-  size?: "small" | "medium" | "large";
+  variant?: "primary" | "secondary" | "danger" | "success" | "ghost";
+  size?: "xs" | "small" | "medium" | "large";
   fullWidth?: boolean;
+  alignSelf?: "flex-start" | "center" | "flex-end";
 }
 
 export function Button({
   variant = "primary",
   size = "medium",
   fullWidth = false,
+  alignSelf,
   children,
   disabled,
   ...props
@@ -45,11 +47,19 @@ export function Button({
           color: "white",
           border: "none",
         };
+      case "ghost":
+        return {
+          backgroundColor: "transparent",
+          color: COLORS.text.secondary,
+          border: "none",
+        };
     }
   };
 
   const getSizeStyles = () => {
     switch (size) {
+      case "xs":
+        return { padding: "0.25rem 0.5rem", fontSize: "0.75rem" };
       case "small":
         return { padding: "0.375rem 0.75rem", fontSize: "0.875rem" };
       case "medium":
@@ -72,6 +82,7 @@ export function Button({
     alignItems: "center",
     justifyContent: "center",
     gap: "0.5rem",
+    alignSelf: alignSelf,
   };
 
   return (
