@@ -8,6 +8,7 @@ import { CalendarExpenseTable } from "../components/CalendarExpenseTable";
 import { ExpenseForm } from "../components/ExpenseForm";
 import { Modal, Button } from "../vibes";
 import { COLORS } from "../constants/colors";
+import { isFutureMonth, isFutureYear } from "../utils/dateUtils";
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -18,13 +19,23 @@ const HistoryPage: React.FC = () => {
   const getInitialYearMonth = () => {
     const params = new URLSearchParams(window.location.search);
     const currentDate = new Date();
-    const yearParam = params.get("year");
-    const monthParam = params.get("month");
 
-    return {
-      year: yearParam ? parseInt(yearParam) : currentDate.getFullYear(),
-      month: monthParam ? parseInt(monthParam) : currentDate.getMonth() + 1,
-    };
+    const year = params.get("year")
+      ? parseInt(params.get("year")!)
+      : currentDate.getFullYear();
+
+    const month = params.get("month")
+      ? parseInt(params.get("month")!)
+      : currentDate.getMonth() + 1;
+
+    if (isFutureMonth(month, year)) {
+      return {
+        year: currentDate.getFullYear(),
+        month: currentDate.getMonth() + 1,
+      };
+    }
+    
+    return { year, month };
   };
 
   const initial = getInitialYearMonth();
@@ -62,11 +73,15 @@ const HistoryPage: React.FC = () => {
   };
 
   const handleYearChange = (year: number) => {
+    const futureYear = isFutureYear(year);
+    if(futureYear) return;
     setSelectedYear(year);
     updateURL(year, selectedMonth);
   };
 
   const handleMonthChange = (month: number) => {
+    const futureMonth = isFutureMonth(month, selectedYear);
+    if(futureMonth) return;
     setSelectedMonth(month);
     updateURL(selectedYear, month);
   };

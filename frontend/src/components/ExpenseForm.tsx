@@ -7,6 +7,7 @@ import { ExpenseFormData } from "../types";
 import { EXPENSE_CATEGORIES } from "../constants/categories";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import { getLocalDateString } from "../utils/dateUtils";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -26,6 +27,8 @@ export function ExpenseForm({
       initialData,
       onSubmit,
     });
+
+  const today = new Date()
 
   const formStyle: React.CSSProperties = {
     display: "flex",
@@ -83,6 +86,7 @@ export function ExpenseForm({
         label="Date"
         type="date"
         value={formData.date}
+        max={getLocalDateString(today)}
         onChange={(e) => handleChange("date", e.target.value)}
         error={errors.date}
         fullWidth
