@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe "Api::Expenses", type: :request do
+  let(:headers) { { "HOST" => "localhost" } }
     before do
     Expense.delete_all
     Category.delete_all
@@ -28,7 +29,7 @@ RSpec.describe "Api::Expenses", type: :request do
     end
 
   it "returns all expenses with category information" do
-    get "/api/expenses", headers: { "HOST" => "localhost" }
+    get "/api/expenses", headers: headers
 
     expect(response).to have_http_status(:success)
     json = JSON.parse(response.body)
@@ -36,7 +37,7 @@ RSpec.describe "Api::Expenses", type: :request do
   end
 
   it "returns expenses in descending order by expense date" do
-    get "/api/expenses", headers: { "HOST" => "localhost" }
+    get "/api/expenses", headers: headers
 
     expect(response).to have_http_status(:success)
     json = JSON.parse(response.body)
@@ -61,13 +62,13 @@ RSpec.describe "Api::Expenses", type: :request do
 
       it "creates a new expense" do
         expect {
-          post "/api/expenses", params: valid_params, as: :json
+          post "/api/expenses", params: valid_params, headers: headers, as: :json
         }.to change(Expense, :count).by(1)
 
         expect(response).to have_http_status(:created)
         json = JSON.parse(response.body)
         expect(json["description"]).to eq("Team Lunch")
-        expect(json["amount"]).to eq("150.5")
+        expect(json["amount"]).to eq(150.5)
       end
     end
 
@@ -83,7 +84,7 @@ RSpec.describe "Api::Expenses", type: :request do
         }
 
         expect {
-          post "/api/expenses", params: invalid_params, as: :json
+          post "/api/expenses", params: invalid_params, headers: headers, as: :json
         }.to change(Expense, :count).by(1)
 
         expect(response).to have_http_status(:created)
@@ -100,7 +101,7 @@ RSpec.describe "Api::Expenses", type: :request do
         }
 
         expect {
-          post "/api/expenses", params: invalid_params, as: :json
+          post "/api/expenses", params: invalid_params, headers: headers, as: :json
         }.to change(Expense, :count).by(1)
 
         expect(response).to have_http_status(:created)
