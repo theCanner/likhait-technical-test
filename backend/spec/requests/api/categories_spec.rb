@@ -1,13 +1,20 @@
 require 'rails_helper'
 
 RSpec.describe "Api::Categories", type: :request do
+  let(:headers) { { "HOST" => "localhost" } }
+
+  before do
+    Expense.delete_all
+    Category.delete_all
+  end
+
   describe "GET /api/categories" do
     let!(:food) { Category.create!(name: "Food") }
     let!(:transport) { Category.create!(name: "Transport") }
     let!(:supplies) { Category.create!(name: "Supplies") }
 
     it "returns all categories" do
-      get "/api/categories"
+      get "/api/categories", headers: headers
 
       expect(response).to have_http_status(:success)
       json = JSON.parse(response.body)
@@ -16,10 +23,47 @@ RSpec.describe "Api::Categories", type: :request do
     end
 
     it "returns categories in alphabetical order" do
-      get "/api/categories"
+      get "/api/categories", headers: headers
 
+      expect(response).to have_http_status(:success)
       json = JSON.parse(response.body)
       expect(json.map { |c| c["name"] }).to eq([ "Food", "Supplies", "Transport" ])
+    end
+  end
+
+  describe "POST /api/categories" do
+    it "creates a new category" do
+      expect {
+        post "/api/categories",
+             params: {
+               category: {
+                 name: "Electronics"
+               }
+             },
+             headers: headers,
+             as: :json
+      }.to change(Category, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      json = JSON.parse(response.body)
+      expect(json["name"]).to eq("Electronics")
+    end
+
+    it "does not allow duplicate category names" do
+      Category.create!(name: "Food")
+
+      post "/api/categories",
+           params: {
+             category: {
+               name: "Food"
+             }
+           },
+           headers: headers,
+           as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      json = JSON.parse(response.body)
+      expect(json["errors"]).to include("Category name already exists")
     end
   end
 end
