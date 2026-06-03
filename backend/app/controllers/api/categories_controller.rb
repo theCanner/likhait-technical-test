@@ -1,6 +1,23 @@
 class Api::CategoriesController < ApplicationController
-  def index
-    categories = Category.order(:name)
-    render json: categories
+    def index
+      categories = Category.order(:name)
+      render json: categories
+    end
+    def create
+    category = Category.new(category_params)
+
+    if category.save
+      render json: category, status: :created
+    else
+      render json: {
+        errors: [ "Category name already exists" ]
+      }, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def category_params
+    params.require(:category).permit(:name)
   end
 end
