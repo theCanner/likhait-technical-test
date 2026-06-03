@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { ExpenseFormData } from "../types";
 import { formatDate } from "../utils/expenseUtils";
+import { getLocalDateString } from "../utils/dateUtils";
 
 interface UseExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -47,6 +48,12 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
 
     if (!formData.date) {
       newErrors.date = "Date is required";
+    }
+
+    const today = getLocalDateString(new Date());
+
+    if (formData.date && formData.date > today) {
+    newErrors.date = "Expense date cannot be in the future";
     }
 
     setErrors(newErrors);
